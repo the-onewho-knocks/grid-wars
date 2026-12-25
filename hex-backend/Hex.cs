@@ -49,6 +49,7 @@ partial class Hex
         public string Mode, Kind, Reason;
         public Arena Arena;
         public string[] Keys = { Token(), null };
+        public string[] Callsigns = new string[2];
         public int[] Board = new int[N*N], Path = new int[0];
         public int Turn=1, Winner, Last=-1, Moves;
         public long Started, Finished;
@@ -164,6 +165,13 @@ partial class Hex
         return new {code,key=m.Keys[index],player=index+1,kind=m.Kind};
     }
 
+    static string Callsign(HttpRequest req)
+    {
+        var name=req.Query["callsign"].ToString().Trim();
+        return name.Length<=16 && System.Text.RegularExpressions.Regex.IsMatch(name,
+            @"\A[\p{L}\p{N}][\p{L}\p{N}\p{M} _-]{1,15}\z") ? name : null;
+    }
+
     static object Handle(HttpRequest req)
     {
         if (req.Method!="POST" || req.Headers["X-Hex"]!="1") return null;
@@ -175,6 +183,10 @@ partial class Hex
             string kind=req.Query["kind"].FirstOrDefault()??"private";
             if (!new[]{"private","local","easy","medium","hard"}.Contains(kind)) return null;
             var game=new Match(mode,kind);
+            if(kind=="private"){
+                game.Callsigns[0]=Callsign(req);
+                if(game.Callsigns[0]==null)return null;
+            }
             code=Register(game);
             return code==null?null:Seat(game,code,0);
         }
@@ -184,6 +196,9 @@ partial class Hex
         {
             if (action=="join" && m.Kind=="private" && m.Keys[1]==null && m.Winner==0)
             {
+                var name=Callsign(req);
+                if(name==null)return null;
+                m.Callsigns[1]=name;
                 m.Start();
                 return Seat(m,code,1);
             }
@@ -199,6 +214,7 @@ partial class Hex
                 if (action=="rematch" && m.Offers[1-seat]>m.Updated)
                 {
                     var next=new Match(mode,m.Kind);
+                    next.Callsigns=new[]{m.Callsigns[1],m.Callsigns[0]};
                     if (m.Kind=="private") next.Start();
                     var nextCode=Register(next);
                     if (nextCode==null) return null;
@@ -230,7 +246,7 @@ partial class Hex
             long duration=m.Keys[1]==null?0:(m.Winner==0?m.Updated:m.Finished)-m.Started;
             bool away=(m.Kind=="private" || m.Kind=="online") && m.Keys[1]!=null &&
                 m.Winner==0 && m.Updated-m.Seen[1-seat]>5000;
-            return new {m.Moves,Duration=duration,m.Board,m.Path,m.Time,m.Turn,m.Winner,m.Last,Ready=m.Keys[1]!=null,
+            return new {Callsigns=m.Callsigns.ToArray(),m.Moves,Duration=duration,m.Board,m.Path,m.Time,m.Turn,m.Winner,m.Last,Ready=m.Keys[1]!=null,
                 Away=away,Height=m.Arena==null?null:m.Arena.Height,Links=m.Arena==null?null:m.Arena.Links,
                 Result=m.Reason ?? (m.Arena==null?null:m.Arena.Result)};
         }

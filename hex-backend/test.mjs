@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 const base = process.argv[2] || 'http://localhost:5173/api/hex'
 async function api(action, player={}, id='', status=200) {
-  const res = await fetch(base+'/'+action+'?room='+player.code+'&id='+id,
+  const res = await fetch(base+'/'+action+'?callsign=Pilot&room='+player.code+'&id='+id,
     {method:'POST',headers:{'X-Hex':'1','X-Player':player.key || ''}})
   assert.equal(res.status,status,action+' '+id+' '+res.status)
   return res.json()

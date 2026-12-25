@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 const root=process.argv[2] || 'http://127.0.0.1:5173/api/duel/'
 async function call(action,user={},id){
   const query=new URLSearchParams({mode:'crown',room:user.code,id})
+  query.set('callsign',action==='join'?'Rook':'Knight')
   const res=await fetch(root+action+'?'+query,{method:'POST',headers:{'X-Hex':'1','X-Player':user.key||''}})
   assert.equal(res.status,200,action)
   return res.json()
@@ -26,6 +27,7 @@ const second=(await call('rematch',b)).ticket
 assert.notEqual(first.code,a.code)
 assert.equal(first.code,second.code)
 assert.equal(first.player,2)
+assert.deepEqual((await call('state',first)).Callsigns,['Rook','Knight'])
 assert.equal(second.player,1)
 assert.equal((await call('state',first)).Moves,0)
 assert.equal((await call('move',second,84)).Moves,1)

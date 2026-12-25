@@ -6,8 +6,8 @@ async function api(mode,action,user={},id=-1,second=-1,kind='private'){
   assert.equal(r.status,200,mode+' '+action+' '+r.status)
   return r.json()
 }
-function search(mode){
-  const ws=new WebSocket(root.replace(/^http/,'ws')+'queue/?mode='+mode)
+function search(mode,name='Pilot'){
+  const ws=new WebSocket(root.replace(/^http/,'ws')+'queue/?mode='+mode+'&callsign='+name)
   const ticket=new Promise((resolve,reject)=>{
     ws.onmessage=e=>resolve(JSON.parse(e.data))
     ws.onerror=()=>reject(new Error('Socket failed'))
@@ -20,11 +20,14 @@ const canceled=search('hex')
 await new Promise((ok,no)=>{canceled.ws.onopen=ok;canceled.ws.onerror=no})
 canceled.ws.close()
 await canceled.ticket
-const first=search('hex'), unrelated=search('delta'), second=search('hex')
+const first=search('hex'), unrelated=search('delta'), second=search('hex','Rook')
 const [a,b]=await Promise.all([first.ticket,second.ticket])
 assert.ok(a && b)
 assert.equal(a.code,b.code)
 assert.notEqual(a.player,b.player)
+const names=(await api('hex','state',a)).Callsigns
+assert.equal(names[a.player-1],'Pilot')
+assert.equal(names[b.player-1],'Rook')
 unrelated.ws.close()
 assert.equal(await unrelated.ticket,null)
 const winner=a.player===1?a:b

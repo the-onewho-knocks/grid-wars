@@ -122,3 +122,11 @@
 .gameover-modal .winner-card{background:#151515;border-color:var(--cream)}
 .gameover-modal .winner-crown{font:400 28px var(--type);color:var(--acid)}
 .gameover-modal .my-result:is(.won,.lost){background:none;border-radius:0;font:700 14px var(--mono);text-transform:uppercase}
+
+.hx .duel-overlay.callsign{text-align:left;padding:clamp(18px,5vw,28px)}
+.hx .callsign h2{margin:22px 0 16px;font-size:clamp(35px,10vw,53px)}
+.hx .callsign form{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.hx .callsign input{width:100%;text-transform:none;letter-spacing:0;font-size:16px}
+.hx .callsign input:focus{outline:2px solid var(--acid);outline-offset:2px}
+.hx .callsign small{color:#c6c1b8;font:13px/1.45 var(--mono);text-transform:none;letter-spacing:0}
+.hx .callsign button.plain{margin:0}

@@ -1,7 +1,7 @@
 import {ratings,tier} from './rating.js'
 import {palette,previewStyle} from './palette.js'
 import {activeProfile,seatKey,saveDuel,records} from './history.js'
-import {Searching,Results} from './Overlays.jsx'
+import {Callsign,Searching,Results} from './Overlays.jsx'
 import {Selector,GridDuel} from './Selector.jsx'
 import {Mute,useTouch} from './Touch.jsx'
 import {ArenaBoard, modes} from './Arena.jsx'
@@ -19,6 +19,7 @@ async function send(mode, action, session, id, second) {
 
   const endpoint = mode==='hex' ? base : import.meta.env.VITE_DUEL_API || '/api/duel'
   const params = new URLSearchParams({mode,...(session?.kind?{kind:session.kind}:{}),second:second ?? "",room:session?.code || '', id:id ?? ''})
+  if(session?.callsign && (action==='create'||action==='join'))params.set('callsign',session.callsign)
   const response = await fetch(endpoint + '/' + action + '?' + params, {
     method:'POST', headers:{'X-Hex':'1','X-Player':session?.key || ''},
   })
@@ -54,7 +55,7 @@ const isBot=s=>['easy','medium','hard'].includes(s?.kind)
 function Player({id,game,session,mode,profile,names}) {
   const seconds = Math.ceil((game?.Time[id-1] ?? (mode==="hex"?90000:180000))/1000)
   return <div className={'hx-player hx-p'+id+(game?.Ready && !game.Winner && game.Turn===id?' active':'')}>
-    <i/> <b>{session.kind==='local'?(id===1 && profile?profile.name:'Player '+id):id===session.player?(profile?.name||localStorage.getItem('gw-name')||'You'):isBot(session)?'Bot · '+session.kind:game?.Ready?'Opponent':'Waiting…'}</b>
+    <i/> <b>{game?.Callsigns?.[id-1] || (session.kind==='local'?(id===1 && profile?profile.name:'Player '+id):id===session.player?(profile?.name||localStorage.getItem('gw-name')||'You'):isBot(session)?'Bot · '+session.kind:game?.Ready?'Opponent':'Waiting…')}</b>
     <small>{modes[mode] && mode!=='relay' ? names[id] : id===1?'↕ Top to bottom':'↔ Left to right'}</small>
     <strong>{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</strong>
   </div>
@@ -70,6 +71,8 @@ export default function Hex({mode}) {
   const storageKey=seatKey(profile?.id,mode)
   const [session,setSession] = useState(()=>JSON.parse(sessionStorage.getItem(storageKey) || 'null'))
   const [searching,setSearching]=useState(false)
+  const [prompt,setPrompt]=useState(null)
+  const callsignKey='gw-callsign:'+(profile?.id||'guest')
   const [ladder,setLadder]=useState(()=>ratings(profile?records(profile.id):[]))
   const rating=ladder.games[mode]
   const [waiting,setWaiting]=useState(false)
@@ -98,11 +101,16 @@ export default function Hex({mode}) {
     stopSearch()
     setSearching(false)
   }
-  function search(){
+  function search(){setPrompt({kind:'online'})}
+  function startLive(callsign){
+    sessionStorage.setItem(callsignKey,callsign)
+    setPrompt(null)
+    if(prompt.kind!=='online')return enter(prompt.kind,prompt.code,callsign)
     changeRoom(null)
     const url=new URL(import.meta.env.VITE_QUEUE_API || '/api/queue/',location.href)
     url.protocol=location.protocol==='https:'?'wss:':'ws:'
     url.searchParams.set('mode',mode)
+    url.searchParams.set('callsign',callsign)
     const ws=new WebSocket(url)
     socket.current=ws
     setSearching(true)
@@ -138,9 +146,10 @@ export default function Hex({mode}) {
     setSession(next); setGame(null); setError(''); setBusy(false)
   }
 
-  async function enter(kind,code='') {
+  async function enter(kind,code='',callsign) {
+    if((kind==='private'||kind==='join')&&!callsign)return setPrompt({kind,code})
     setBusy(true)
-    try { changeRoom(await request(kind==='join'?'join':'create',{code,kind})) }
+    try { changeRoom(await request(kind==='join'?'join':'create',{code,kind,callsign})) }
     catch(e) { setError(e.message); setBusy(false) }
   }
 
@@ -215,7 +224,8 @@ export default function Hex({mode}) {
   return <main className="hx">
     <header><a href="#">← All games</a><b><span>0{number}</span> / {title}</b><Mute/></header>
     {searching && <Searching title={title} cancel={cancel}/>}
-    {game?.Winner>0 && <Results change={ladder.changes.get(mode+':'+session.code+':'+session.player)} title={title} game={game} session={session}
+    {prompt && <Callsign initial={sessionStorage.getItem(callsignKey)||''} title={title} kind={prompt.kind} submit={startLive} cancel={()=>setPrompt(null)}/>}
+    {!prompt && game?.Winner>0 && <Results change={ladder.changes.get(mode+':'+session.code+':'+session.player)} title={title} game={game} session={session}
       again={again} find={search} close={leave} busy={busy} error={error}
       waiting={waiting} withdraw={withdraw}/>}
     {!session ? <section className="hx-lobby">

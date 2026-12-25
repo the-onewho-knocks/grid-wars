@@ -13,6 +13,7 @@ partial class Hex
     {
         public string Id=Guid.NewGuid().ToString();
         public string Mode;
+        public string Name;
         public WebSocket Socket;
         public TaskCompletionSource<object> Ticket=new TaskCompletionSource<object>();
     }
@@ -34,6 +35,7 @@ partial class Hex
                 for(int i=1;i<players.Length;i+=2)
                 {
                     var game=new Match(mode,"online");
+                    game.Callsigns=new[]{players[i-1].Name,players[i].Name};
                     var code=Register(game);
                     for(int j=0;j<2;j++)
                     {
@@ -49,11 +51,12 @@ partial class Hex
     {
         if(!context.WebSockets.IsWebSocketRequest){context.Response.StatusCode=400;return;}
         string mode=context.Request.Query["mode"];
-        if (!Modes.Contains(mode)) { context.Response.StatusCode=400; return; }
+        var name=Callsign(context.Request);
+        if (!Modes.Contains(mode) || name==null) { context.Response.StatusCode=400; return; }
         using(var socket=await context.WebSockets.AcceptWebSocketAsync())
         using(var timeout=new CancellationTokenSource(TimeSpan.FromMinutes(5)))
         {
-            var search=new Search{Mode=mode,Socket=socket};
+            var search=new Search{Mode=mode,Socket=socket,Name=name};
             var buffer=new ArraySegment<byte>(new byte[32]);
             var redis=context.RequestServices.GetService<IConnectionMultiplexer>()?.GetDatabase();
             var key=QueuePrefix+mode;

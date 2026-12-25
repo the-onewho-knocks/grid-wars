@@ -3,6 +3,7 @@ const url=process.argv[2] || 'http://127.0.0.1:5173/api/duel/'
 async function api(mode,action,user={},move=[],status=200){
   const [id,second]=[move].flat()
   const query=new URLSearchParams({mode,room:user.code,id,second})
+  query.set('callsign',action==='join'?'Rook':'Knight')
   const res=await fetch(url+action+'?'+query,{method:'POST',headers:{'X-Hex':'1','X-Player':user.key||''}})
   assert.equal(res.status,status,mode+' '+action+' '+move+' '+res.status)
   return res.json()

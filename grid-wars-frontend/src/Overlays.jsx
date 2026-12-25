@@ -41,6 +41,25 @@ export function Searching({title,cancel}){
   </Overlay>
 }
 
+export function Callsign({initial,kind,title,cancel,submit}){
+  const [value,setValue]=useState(initial)
+  const name=value.trim()
+  const valid=/^[\p{L}\p{N}][\p{L}\p{N}\p{M} _-]{1,15}$/u.test(name)
+  return <Overlay theme="callsign" label="Enter callsign" onCancel={cancel}>
+    <div className="result-meta"><span>{title}</span><span>Live 1v1</span></div>
+    <h2>Enter callsign</h2>
+    <form onSubmit={e=>{e.preventDefault();if(valid)submit(name)}}>
+      <label htmlFor="callsign">Your opponent will see this name</label>
+      <input id="callsign" autoFocus required maxLength={16} autoComplete="off"
+        placeholder="Callsign" value={value} onChange={e=>setValue(e.target.value)}
+        aria-describedby="callsign-help"/>
+      <small id="callsign-help">2–16 characters. Start with a letter or number. Spaces, _ and - are allowed.</small>
+      <button className="primary" disabled={!valid}>{kind==='online'?'Find match':kind==='private'?'Create room':'Join room'} →</button>
+      <button type="button" className="plain" onClick={cancel}>Cancel</button>
+    </form>
+  </Overlay>
+}
+
 function summary(game,subject){
   const other=subject==='You'?'Your opponent':subject==='Your opponent'?'You':'Player '+(3-game.Winner)
   const goal=game.Winner===1?'top to bottom':'left to right'
