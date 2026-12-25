@@ -8,6 +8,11 @@ if(args.Contains("--tactics")) { Hex.Tactics(); return; }
 if(args.Contains("--benchmark")) { Hex.Bench(); return; }
 var builder = WebApplication.CreateBuilder(args);
 var pg = builder.Configuration.GetConnectionString("Postgres");
+var hosted = builder.Configuration["RENDER"] == "true";
+if (hosted && string.IsNullOrWhiteSpace(pg))
+    throw new InvalidOperationException("Set ConnectionStrings__Postgres to the Neon Npgsql connection string.");
+if (int.TryParse(builder.Configuration["PORT"], out var port))
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 builder.Services.AddDbContext<GameDb>(o => {
     if (pg == null) o.UseSqlite("Data Source=gridwars.db");
     else o.UseNpgsql(pg);
@@ -19,6 +24,7 @@ builder.Services.AddIdentity<Player,IdentityRole>(o => {
 }).AddEntityFrameworkStores<GameDb>();
 builder.Services.ConfigureApplicationCookie(o => {
     o.Cookie.Name = "gw.identity";
+    if (hosted) o.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     o.Cookie.SameSite = SameSiteMode.Lax;
     o.ExpireTimeSpan = TimeSpan.FromDays(7);
     o.SlidingExpiration = false;
@@ -39,6 +45,10 @@ builder.Services.AddHostedService(sp => sp.GetRequiredService<Battle>());
 var app = builder.Build();
 using (var scope = app.Services.CreateScope())
     scope.ServiceProvider.GetRequiredService<GameDb>().Database.EnsureCreated();
+if (Directory.Exists(app.Environment.WebRootPath)) {
+    app.UseDefaultFiles();
+    app.UseStaticFiles();
+}
 app.UseWebSockets();
 app.UseRateLimiter();
 app.UseAuthentication();

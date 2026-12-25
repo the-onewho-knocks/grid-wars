@@ -1,0 +1,14 @@
+**
+!hex-backend/
+!hex-backend/*.cs
+!hex-backend/GridWars.csproj
+!hex-backend/packages.lock.json
+!grid-wars-frontend/
+!grid-wars-frontend/package*.json
+!grid-wars-frontend/index.html
+!grid-wars-frontend/vite.config.js
+!grid-wars-frontend/src/
+!grid-wars-frontend/src/**
+!grid-wars-frontend/public/
+!grid-wars-frontend/public/**
+**/.env*

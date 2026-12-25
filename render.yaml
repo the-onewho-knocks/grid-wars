@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: grid-wars
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ConnectionStrings__Postgres
+        sync: false
