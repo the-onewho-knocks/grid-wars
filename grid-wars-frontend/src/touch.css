@@ -1,0 +1,10 @@
+.hx header button.gw-sound{width:88px}
+.hx [data-cell],.app [data-cell]{transform-origin:center;transform-box:fill-box;transition:filter .15s ease}
+.hx svg,.duel-grid{filter:drop-shadow(0 8px 12px #0004)}
+.hx .hx-p1 .hx-cell,.hx .hx-p2 .hx-cell,.hx .placed{filter:drop-shadow(0 2px 1px #0006)}
+.hx .hx-cell.open:hover,.hx .selectable:hover,.duel-grid button:enabled:hover,.app .tile.empty:hover{filter:brightness(1.24) drop-shadow(0 1px 3px #ffd49670);cursor:pointer}
+.hx-turn1 .open:hover,.hx-turn1 .selectable:hover{fill:color-mix(in srgb,var(--seat-one) 65%,#222)}
+.hx-turn2 .open:hover,.hx-turn2 .selectable:hover{fill:color-mix(in srgb,var(--seat-two) 65%,#222)}
+@media(prefers-reduced-motion:reduce){
+ .hx [data-cell],.app [data-cell]{transition:none!important;animation:none!important;scale:1!important}
+}

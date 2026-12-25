@@ -1,0 +1,71 @@
+.games .signup-link,.auth-screen .submit-auth{background:var(--acid);color:#090909;padding:.38em .8em}
+.games header nav .signup-link:hover{color:black;background:var(--cream)}
+.games header nav output{position:absolute;right:3vw;top:65px;background:#101010;font-size:13px;color:#ff6590}
+.auth-screen.games{padding-bottom:0}
+.auth-columns{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100dvh - 4.55vw)}
+.auth-columns>section,.auth-side{display:flex;flex-direction:column;justify-content:center;padding:44px 5vw}
+.auth-columns>section{border-right:var(--line);align-items:flex-start}
+.auth-screen small,.auth-screen label{font:700 13px/1.35 var(--mono);text-transform:uppercase;letter-spacing:.1em}
+.auth-screen small{color:var(--acid)}
+.auth-screen h1{font:400 min(8.2vw,15vh)/1.03 var(--type);text-transform:uppercase;margin:24px 0 12px;letter-spacing:-.015em}
+.auth-screen h1 em{color:var(--acid);font-style:normal}
+.auth-screen .auth-art{width:min(24vw,35vh);align-self:center}
+.auth-side{align-items:center}
+.auth-screen form{width:min(100%,440px);border:var(--line);padding:clamp(20px,2.4vw,40px);background:#0b0b0b;box-shadow:8px 8px 0 #090909,9px 9px 0 #68685e;font-size:15px}
+.auth-screen h2{font-size:clamp(46px,4vw,78px);margin:10px 0 26px}
+.auth-screen label{display:block;margin-top:15px}
+.auth-screen input:not([type=checkbox]){display:block;margin-top:6px;width:100%;border:1px solid #75756b;padding:13px 12px;color:var(--paper);background:#151515;font:16px var(--mono);border-radius:0}
+.auth-screen input:focus{outline:1px solid var(--acid);outline-offset:0}
+.secret-field{position:relative}
+.auth-screen .secret-field input{padding-right:64px}
+.secret-field button{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-weight:bold;color:var(--acid)}
+.auth-screen .copy-history{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0}
+.copy-history input{accent-color:var(--acid)}
+.auth-screen form p{margin-top:18px;font-size:14px;text-align:center;line-height:1.4}
+.auth-screen form .auth-info{color:#bcbcb2;font-size:13px;text-align:left}
+.auth-screen form a{color:var(--acid);text-decoration:underline}
+.auth-screen .submit-auth{display:flex;align-items:center;justify-content:space-between;margin-top:18px;width:100%;font:bold 17px var(--mono);padding:12px 16px;text-transform:uppercase}
+.submit-auth span{font-size:24px;line-height:1}
+.auth-screen .submit-auth:hover{background:var(--cream)}
+.submit-auth:disabled{opacity:.65}
+.auth-screen output{display:block;color:#ff6996;margin-top:12px}
+.auth-screen .pixel-logo{width:1.12em;aspect-ratio:1;background:conic-gradient(var(--cream) 25%,transparent 0 50%,var(--cream) 0 75%,transparent 0) 0 0/66.67% 66.67%}
+@media(prefers-reduced-motion:no-preference){
+ .auth-screen h1{animation:uncover .55s ease-out backwards}
+ .auth-screen form{animation:reveal-card .4s ease-out backwards}
+ .auth-art rect{animation:reveal-card .45s var(--delay) backwards}
+}
+@media(max-width:1050px){
+ .auth-screen.games aside{display:none}
+ .auth-screen h1:after{content:none}
+ .auth-columns>section,.auth-side{padding:32px 3vw}
+ .auth-columns{grid-template-columns:.88fr 1.12fr;min-height:calc(100dvh - 66px)}
+}
+@media(max-width:750px){
+ .auth-columns{display:block}
+ .auth-columns>section{border:0;padding:28px 0 0}
+ .auth-columns>section small,.auth-art{display:none}
+ .auth-screen h1{margin:0;font-size:clamp(28px,7.4vw,52px)}
+ .auth-screen h1 br{display:none}
+ .auth-side{padding:22px 0 60px}
+ .auth-screen header{flex-wrap:nowrap}
+ .auth-screen header nav{width:auto;gap:12px}
+ .auth-screen .wordmark{font-size:16px;gap:6px}
+ .games:not(.auth-screen) header nav{gap:1vw;font-size:clamp(10px,2.5vw,13px)}
+}
+@media(max-width:440px){
+ .games:not(.auth-screen) header nav i{display:none}
+ .auth-screen header nav a:first-child,.auth-screen header nav i{display:none}
+}
+.games.auth-screen h1{line-height:1.04}
+.games.auth-screen .submit-auth{background:var(--acid);color:#090909}
+.games.auth-screen .submit-auth:hover{background:var(--cream)}
+.games.auth-screen .secret-field button{color:var(--acid)}
+@media(min-width:751px) and (max-height:790px){
+ .auth-columns>section,.auth-side{padding-block:20px}
+ .auth-screen form{padding:22px 26px}
+ .auth-screen h2{margin:8px 0 14px;font-size:44px}
+ .auth-screen label,.auth-screen form p{margin-top:11px}
+ .auth-screen input:not([type=checkbox]){padding-block:10px}
+ .auth-screen .auth-art{width:min(20vw,28vh)}
+}

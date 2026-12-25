@@ -1,17 +1,8 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import {defineConfig} from 'vite'
 
+const proxy={'/api':{target:process.env.GRID_WARS_API || 'http://127.0.0.1:5094',ws:true}}
 export default defineConfig({
-  plugins: [react()],
-  server: {
-    port: 5173,
-    proxy: {
-      // Uncomment below for local dev to proxy API calls
-      // '/tiles': 'http://localhost:8080',
-      // '/capture': 'http://localhost:8080',
-      // '/register': 'http://localhost:8080',
-      // '/leaderboard': 'http://localhost:8080',
-      // '/ws': { target: 'ws://localhost:8080', ws: true },
-    }
-  }
+  esbuild:{jsx:'automatic'},
+  preview:{proxy},
+  server:{port:5173,proxy},
 })

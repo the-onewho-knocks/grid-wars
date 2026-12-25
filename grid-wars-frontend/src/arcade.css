@@ -1,0 +1,124 @@
+/* Shared print-inspired surfaces */
+.hx .duel-overlay,.overlay .modal,.gameover-overlay .gameover-modal,.games .game-panel{
+  border:1px solid var(--cream);border-radius:0;background:#0c0c0c;color:var(--cream);
+  font:16px/1.42 var(--mono);box-shadow:7px 7px 0 #090909,8px 8px 0 #f2ecdf70
+}
+.hx .duel-overlay{--accent:var(--acid);width:min(420px,91vw)}
+.hx .duel-overlay .mode-badge{border-radius:0;border-color:var(--accent);font:700 12px var(--mono)}
+.hx .duel-overlay h2{font:400 clamp(42px,5vw,62px)/1.1 var(--type);letter-spacing:0}
+.hx .finding h2{font-size:38px}
+.hx .duel-overlay p{font-size:15px}
+.hx .duel-overlay button.primary{color:#090909;background:var(--accent);border-color:var(--accent)}
+.hx .duel-overlay .plain{border:0;color:var(--cream);background:none}
+.hx .duel-overlay dd,.hx .search-time{font:400 30px var(--type)}
+.hx .duel-overlay dt{text-transform:uppercase;letter-spacing:.1em}
+.hx .radar{position:relative;background:none;border:1px dashed var(--accent)}
+.hx .radar:after{content:'';position:absolute;width:8px;height:8px;top:-4px;left:calc(50% - 4px);background:var(--accent);transform-origin:4px 66px;animation:orbit 3.4s linear infinite}
+.hx .radar svg{border-radius:0}
+.overlay.overlay{background:#080808ed}
+.overlay .modal{max-width:min(440px,94vw);padding:30px}
+.overlay .modal:before,.gameover-modal .gameover-header:before,.app .header:after{background:var(--acid);width:26%;height:5px;transform-origin:left;animation:underline .55s ease-out both}
+.overlay .modal-title,.gameover-modal .gameover-label,.app .logo{font:400 54px/1.1 var(--type);letter-spacing:0;color:var(--cream);text-transform:uppercase}
+.app .logo{font-size:23px;letter-spacing:1px}
+.app .header{border-color:var(--cream)}
+.app .header a,.overlay .modal a{font:700 13px var(--mono);color:var(--acid);text-decoration:none}
+.app .section-title,.gameover-modal .gameover-title,.overlay .modal-sub,.overlay .field label{font:700 12px/1.4 var(--mono);color:var(--cream);letter-spacing:.1em}
+.overlay .modal-sub{color:var(--acid);margin:8px 0 24px}
+.overlay .field input,.overlay .color-swatch,.app .btn,.app .player-card,.app .steal-card,.gameover-modal .winner-card,.gameover-modal .rank-row{border-radius:0}
+.overlay .field input{border:1px solid #aaa79f;color:var(--cream);background:#131313}
+.overlay .modal .btn{background:var(--acid);color:#090909;border-radius:0;font:700 15px var(--mono);padding:14px;box-shadow:none}
+.gameover-modal .gameover-label{font-size:36px}
+.app .grid-area{background:#090909}
+.app .header-right{gap:12px}
+@media(max-width:520px){
+ .app .logo{font-size:17px}
+ .app .header-right{gap:5px}
+ .app .header button.gw-sound{font-size:10px;padding:5px}
+ .app .header a{font-size:11px}
+ .overlay .modal{padding:20px}
+ .hx .duel-overlay{padding:22px}
+}
+/* Motion stays on navigation, previews and turn indicators, never adjacent cells. */
+@keyframes reveal-card{from{opacity:0;translate:0 15px}to{opacity:1;translate:0 0}}
+@keyframes uncover{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -3% 0 -3%)}}
+@keyframes underline{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@keyframes preview-in{from{opacity:0;transform:scale(.89) rotate(-4deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes block-turn{0%,70%{transform:rotate(0)}100%{transform:rotate(90deg)}}
+@keyframes tally{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+@keyframes drop-label{from{translate:0 -7px;opacity:0}to{translate:0 0;opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ .games .game-card{animation:reveal-card .42s cubic-bezier(.16,.75,.3,1) calc(var(--order)*55ms) backwards}
+ .games aside h1,.hx h1,.overlay .modal-title{animation:uncover .52s cubic-bezier(.25,.75,.3,1) backwards}
+ .games .marker,.hx .rule-line{transform-origin:left;animation:underline .52s .22s ease-out backwards}
+ .games header nav span,.hx-player.active i{animation:block-turn 3.5s infinite ease-in-out}
+ .board-art,.game-card b svg,.mode-picker button:after,.wordmark svg,.corner-arrow{transition:transform .34s cubic-bezier(.2,.95,.2,1.25)}
+ .games .game-card:is(:hover,:focus-visible) .board-art{transform:translateY(-3px) scale(1.055)}
+ .games .game-card:is(:hover,:focus-visible) b svg,.mode-picker button:hover:after{transform:translateX(4px)}
+ .games .wordmark:hover svg{transform:rotate(90deg)}
+ .games:has(.game-card:hover) .corner-arrow{transform:translate(5px,-5px)}
+ .games .board-art svg>g,.games .board-art rect,.games .board-art polygon{transition:filter .24s ease}
+ .games .game-card:hover .board-art svg{filter:brightness(1.13)}
+ .hx .showcase>*,.live-board>*{animation:preview-in .48s cubic-bezier(.2,.85,.2,1) backwards}
+ .mode-picker,.game-panel[open],.overlay .modal,.app .sidebar,.app .sidebar-right,.gameover-modal .winner-card,.mode-picker details[open]>*:not(summary){animation:reveal-card .38s ease-out backwards}
+ .mode-picker>button,.game-panel li,.gameover-modal .rank-row,.duel-overlay button,.hx-player{animation:reveal-card .36s ease-out backwards}
+ .mode-picker>button:nth-of-type(2),.duel-overlay button:nth-of-type(2){animation-delay:.07s}
+ .mode-picker>button:nth-of-type(3),.duel-overlay button:nth-of-type(3){animation-delay:.14s}
+ .hx-info,.match-guide small b{animation:tally .23s ease-out backwards}
+ .games header,.hx header,.app .header{animation:drop-label .36s ease-out backwards}
+ .hx button:not(.duel-grid button),.games button,.hx a,.mode-picker summary,.games header nav a{transition:color .18s,background .18s,border-color .18s,translate .14s}
+ .hx button:not(.duel-grid button):active,.games .game-card:active{translate:0 2px}
+}
+.hx button:not(.duel-grid button):enabled:hover,.app button.gw-sound:hover,.games .save:hover{background:var(--acid);color:#090909;border-color:var(--acid)}
+.hx .mode-picker>button:first-of-type:hover{background:var(--cream);border-color:var(--cream)}
+.hx .mode-picker summary:hover,.games .dismiss:hover{color:var(--acid)}
+@media(prefers-reduced-motion:reduce){
+ #root *,#root *:before,#root *:after{animation:none!important;transition:none!important}
+}
+
+/* Match results use the game cards' display type and printed rules. */
+.hx .duel-overlay.result{
+  width:min(460px,92vw);margin:auto;padding:clamp(18px,5vw,28px);
+  text-align:left;background:#0b0b0b;max-height:92dvh
+}
+.result::backdrop{background:#050505c9;backdrop-filter:blur(4px)}
+.result-meta,.result-title,.result .skill-label{
+  display:flex;align-items:center;justify-content:space-between;gap:12px
+}
+.result-meta{
+  padding-bottom:13px;border-bottom:1px solid var(--cream);
+  text-transform:uppercase;font:700 12px var(--mono);letter-spacing:.08em
+}
+.result-meta span:first-child,.result.victory h2,.result-title svg{color:var(--acid)}
+.result-title{margin:22px 0 10px}
+.hx .result .result-title h2,.gameover-modal .gameover-header .gameover-label{
+  font:400 clamp(44px,13vw,76px)/1.08 var(--type);text-transform:uppercase;
+  letter-spacing:0;text-shadow:none;text-wrap:balance;overflow-wrap:anywhere
+}
+.result-title svg{width:14%;flex:none;shape-rendering:crispEdges}
+.result .sparks{inset:0 0 auto auto;width:25%;height:32%;opacity:.55}
+.result .sparks i{border-radius:0;background:var(--acid);box-shadow:none}
+.hx .result p{color:var(--cream);text-wrap:pretty;margin:8px 0}
+.hx .result .encourage{font-size:13px;color:#bbb6ac}
+.result dl{margin:20px 0 12px;padding:12px 0;border-color:#77746d}
+.result dl div+div{border-color:#77746d;padding-left:18px}
+.result dt{color:var(--cream);text-transform:uppercase;letter-spacing:.08em}
+.result dd{font:400 32px/1.12 var(--type);font-variant-numeric:tabular-nums}
+.result .skill-label{margin:0 0 8px;font-size:13px}
+.result.defeat .skill-label,.result.draw .skill-label{color:var(--cream)}
+.result:not(.victory) .skill-label b{background:var(--cream)}
+.hx .result button{
+  display:flex;align-items:center;justify-content:space-between;min-height:44px;
+  border:1px solid var(--cream);background:var(--cream);color:#090909;
+  border-radius:0;padding:10px 14px;font:900 16px var(--mono);text-transform:uppercase
+}
+.hx .result button:not(.plain)::after{content:'→';font-size:23px;line-height:.8}
+.hx .result button.plain{justify-content:center;font-size:13px;margin:6px 0 -10px}
+.hx .result button:enabled:hover{background:#111;color:var(--acid);border-color:var(--acid)}
+.gameover-overlay .gameover-modal{--gold:var(--acid);--silver:var(--cream);--bronze:var(--cream)}
+.gameover-modal .gameover-header{text-align:left;background:#0b0b0b}
+.gameover-modal .gameover-header .gameover-label{margin:14px 0}
+.gameover-modal .gameover-title{text-transform:uppercase}
+.gameover-modal .winner-card{background:#151515;border-color:var(--cream)}
+.gameover-modal .winner-crown{font:400 28px var(--type);color:var(--acid)}
+.gameover-modal .my-result:is(.won,.lost){background:none;border-radius:0;font:700 14px var(--mono);text-transform:uppercase}

@@ -1,6 +1,9 @@
-﻿import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import {HubConnectionBuilder} from '@microsoft/signalr'
+import {activeProfile,record} from './history.js'
+import {Mute,useTouch} from './Touch.jsx'
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 
-const API_BASE = "https://grid-wars-production-8354.up.railway.app";
+export const API_BASE = "/api/classic";
 
 const GRID_COLS = 40;
 const GRID_ROWS = 25;
@@ -21,9 +24,7 @@ function darken(hex, amount = 40) {
   return `#${r.toString(16).padStart(2,"0")}${g.toString(16).padStart(2,"0")}${b.toString(16).padStart(2,"0")}`;
 }
 
-function genId() {
-  return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-}
+
 
 function stealAllowance(claimedCount) {
   return Math.floor(claimedCount / STEAL_THRESHOLD);
@@ -36,24 +37,23 @@ const MOBILE_TILE_SIZE = 16;
 const TAP_THRESHOLD = 8;
 
 const styles = `
-  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-    --bg: #020408;
-    --surface: #0a0f1a;
-    --surface2: #0f1520;
-    --border: #1a2535;
-    --accent: #00f0ff;
+    --bg: #090909;
+    --surface: #101010;
+    --surface2: #191919;
+    --border: #46443e;
+    --accent: #dbff00;
     --accent2: #ff2d55;
     --gold: #FFD700;
     --silver: #C0C0C0;
     --bronze: #CD7F32;
     --steal: #ff9500;
-    --text: #e8f4f8;
-    --muted: #4a6380;
-    --grid-line: rgba(0, 240, 255, 0.06);
+    --text: #f2ecdf;
+    --muted: #b7b3a9;
+    --grid-line: rgba(219, 255, 0, 0.06);
     --tab-h: 60px;
     --header-h: 52px;
   }
@@ -61,7 +61,7 @@ const styles = `
   html { height: 100%; }
   body {
     height: 100%; background: var(--bg); color: var(--text);
-    font-family: 'Share Tech Mono', monospace;
+    font-family: 'Consolas', monospace;
     overflow: hidden;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
@@ -99,7 +99,7 @@ const styles = `
     background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0.5;
   }
   .logo {
-    font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 20px; letter-spacing: 3px;
+    font-family: 'Consolas', sans-serif; font-weight: 900; font-size: 20px; letter-spacing: 3px;
     background: linear-gradient(135deg, var(--accent), #007aff);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent; flex-shrink: 0;
   }
@@ -120,7 +120,7 @@ const styles = `
   }
   .cooldown-badge.ready   { border-color: #34c759; color: #34c759; }
   .cooldown-badge.waiting { border-color: var(--accent2); color: var(--accent2); }
-  .cooldown-num { font-family: 'Orbitron', sans-serif; font-size: 14px; font-weight: 900; }
+  .cooldown-num { font-family: 'Consolas', sans-serif; font-size: 14px; font-weight: 900; }
 
   .cooldown-ring { position: relative; flex-shrink: 0; }
   .cooldown-ring svg { display: block; transform: rotate(-90deg); }
@@ -129,7 +129,7 @@ const styles = `
   .cooldown-ring .progress.ready { stroke: #34c759; }
   .cooldown-ring-label {
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    font-family: 'Orbitron', sans-serif; font-size: 8px; font-weight: 700; color: var(--accent2);
+    font-family: 'Consolas', sans-serif; font-size: 8px; font-weight: 700; color: var(--accent2);
   }
   .cooldown-ring-label.ready { color: #34c759; }
 
@@ -143,7 +143,7 @@ const styles = `
   .sidebar-right { grid-area: sidebar-right; border-left:  1px solid var(--border); }
 
   .section-title {
-    font-family: 'Orbitron', sans-serif; font-size: 9px; font-weight: 700;
+    font-family: 'Consolas', sans-serif; font-size: 9px; font-weight: 700;
     letter-spacing: 3px; color: var(--muted); text-transform: uppercase;
     margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
   }
@@ -158,10 +158,10 @@ const styles = `
     content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%;
     background: var(--player-color, var(--accent));
   }
-  .player-name  { font-family: 'Orbitron', sans-serif; font-size: 13px; font-weight: 700; color: var(--player-color, var(--accent)); margin-bottom: 4px; }
+  .player-name  { font-family: 'Consolas', sans-serif; font-size: 13px; font-weight: 700; color: var(--player-color, var(--accent)); margin-bottom: 4px; }
   .player-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   .stat         { text-align: center; }
-  .stat-value   { font-family: 'Orbitron', sans-serif; font-size: 18px; font-weight: 900; color: var(--accent); }
+  .stat-value   { font-family: 'Consolas', sans-serif; font-size: 18px; font-weight: 900; color: var(--accent); }
   .stat-label   { font-size: 8px; letter-spacing: 2px; color: var(--muted); margin-top: 2px; }
 
   .steal-card {
@@ -175,7 +175,7 @@ const styles = `
   }
   .steal-card.has-steals { border-color: rgba(255,149,0,0.4); }
   .steal-card-title {
-    font-family: 'Orbitron', sans-serif; font-size: 8px; font-weight: 700;
+    font-family: 'Consolas', sans-serif; font-size: 8px; font-weight: 700;
     letter-spacing: 2px; color: var(--steal); margin-bottom: 8px;
     display: flex; align-items: center; gap: 6px;
   }
@@ -195,12 +195,12 @@ const styles = `
 
   .btn {
     width: 100%; padding: 9px;
-    font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 2px;
+    font-family: 'Consolas', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 2px;
     border: 1px solid var(--accent); background: transparent; color: var(--accent);
     cursor: pointer; border-radius: 2px; transition: all 0.2s; text-transform: uppercase;
     -webkit-tap-highlight-color: transparent;
   }
-  .btn:hover:not(:disabled)  { background: var(--accent); color: var(--bg); box-shadow: 0 0 20px rgba(0,240,255,0.4); }
+  .btn:hover:not(:disabled)  { background: var(--accent); color: var(--bg); box-shadow: 0 0 20px rgba(219,255,0,0.4); }
   .btn:active:not(:disabled) { transform: scale(0.97); }
   .btn:disabled { opacity: 0.4; cursor: not-allowed; }
   .btn.danger { border-color: var(--accent2); color: var(--accent2); }
@@ -211,7 +211,7 @@ const styles = `
   .field input {
     width: 100%; background: var(--bg); border: 1px solid var(--border);
     border-radius: 2px; color: var(--text);
-    font-family: 'Share Tech Mono', monospace;
+    font-family: 'Consolas', monospace;
     font-size: 16px;
     padding: 10px; outline: none; transition: border-color 0.2s;
   }
@@ -234,10 +234,10 @@ const styles = `
   }
   .lb-entry.me { border-color: var(--accent); }
   .lb-bar  { position: absolute; left: 0; top: 0; height: 100%; opacity: 0.08; transition: width 0.5s ease; }
-  .lb-rank { font-family: 'Orbitron', sans-serif; font-size: 9px; font-weight: 700; color: var(--muted); min-width: 18px; }
+  .lb-rank { font-family: 'Consolas', sans-serif; font-size: 9px; font-weight: 700; color: var(--muted); min-width: 18px; }
   .lb-dot  { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
   .lb-name { flex: 1; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .lb-count { font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 700; color: var(--accent); }
+  .lb-count { font-family: 'Consolas', sans-serif; font-size: 10px; font-weight: 700; color: var(--accent); }
 
   /* ── Grid area ── */
   .grid-area {
@@ -276,7 +276,7 @@ const styles = `
 
   .grid {
     display: grid; gap: 1px;
-    background: rgba(0,240,255,0.04); padding: 1px;
+    background: rgba(219,255,0,0.04); padding: 1px;
     border: 1px solid var(--border);
     will-change: transform;
     /* Don't let the grid itself catch touch events — parent scroll-wrap handles them */
@@ -364,7 +364,7 @@ const styles = `
     content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
     background: linear-gradient(90deg, transparent, var(--accent), transparent);
   }
-  .modal-title { font-family: 'Orbitron', sans-serif; font-size: 20px; font-weight: 900; letter-spacing: 3px; margin-bottom: 4px; color: var(--accent); }
+  .modal-title { font-family: 'Consolas', sans-serif; font-size: 20px; font-weight: 900; letter-spacing: 3px; margin-bottom: 4px; color: var(--accent); }
   .modal-sub   { font-size: 10px; color: var(--muted); letter-spacing: 1px; margin-bottom: 20px; }
 
   .gameover-overlay {
@@ -378,21 +378,21 @@ const styles = `
     background: var(--surface); border: 1px solid var(--border);
     border-radius: 8px; width: 100%; max-width: 500px;
     overflow: hidden; position: relative;
-    box-shadow: 0 0 60px rgba(0,240,255,0.08);
+    box-shadow: 0 0 60px rgba(219,255,0,0.08);
     max-height: 92dvh; display: flex; flex-direction: column;
   }
   .gameover-header {
     padding: 20px 24px 16px;
-    background: linear-gradient(135deg, rgba(0,240,255,0.04), rgba(255,45,85,0.04));
+    background: linear-gradient(135deg, rgba(219,255,0,0.04), rgba(255,45,85,0.04));
     border-bottom: 1px solid var(--border); text-align: center; position: relative; flex-shrink: 0;
   }
   .gameover-header::before {
     content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
     background: linear-gradient(90deg, transparent, var(--gold), transparent);
   }
-  .gameover-title { font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 6px; color: var(--muted); margin-bottom: 8px; }
+  .gameover-title { font-family: 'Consolas', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 6px; color: var(--muted); margin-bottom: 8px; }
   .gameover-label {
-    font-family: 'Orbitron', sans-serif; font-size: 22px; font-weight: 900; letter-spacing: 3px;
+    font-family: 'Consolas', sans-serif; font-size: 22px; font-weight: 900; letter-spacing: 3px;
     background: linear-gradient(135deg, var(--gold), #ff9500);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     animation: shimmer 2s infinite;
@@ -406,15 +406,15 @@ const styles = `
   .winner-crown { font-size: 24px; }
   .winner-color { width: 10px; height: 36px; border-radius: 2px; flex-shrink: 0; }
   .winner-info  { flex: 1; min-width: 0; }
-  .winner-name  { font-family: 'Orbitron', sans-serif; font-size: 14px; font-weight: 900; color: var(--gold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .winner-name  { font-family: 'Consolas', sans-serif; font-size: 14px; font-weight: 900; color: var(--gold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .winner-tiles { font-size: 10px; color: var(--muted); margin-top: 2px; letter-spacing: 1px; }
-  .winner-pct   { font-family: 'Orbitron', sans-serif; font-size: 18px; font-weight: 900; color: var(--gold); flex-shrink: 0; }
+  .winner-pct   { font-family: 'Consolas', sans-serif; font-size: 18px; font-weight: 900; color: var(--gold); flex-shrink: 0; }
   .my-result {
     margin: 10px 24px 0; padding: 9px 14px; border-radius: 4px; text-align: center;
-    font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 2px; flex-shrink: 0;
+    font-family: 'Consolas', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 2px; flex-shrink: 0;
   }
   .my-result.won  { background: rgba(255,215,0,0.1);  border: 1px solid var(--gold);   color: var(--gold); }
-  .my-result.lost { background: rgba(0,240,255,0.04); border: 1px solid var(--border); color: var(--accent); }
+  .my-result.lost { background: rgba(219,255,0,0.04); border: 1px solid var(--border); color: var(--accent); }
   .rankings-list {
     padding: 12px 24px; overflow-y: auto; flex: 1;
     scrollbar-width: thin; scrollbar-color: var(--border) transparent;
@@ -426,16 +426,16 @@ const styles = `
     padding: 7px 8px; border-radius: 3px; margin-bottom: 4px;
     position: relative; overflow: hidden; border: 1px solid transparent;
   }
-  .rank-row.me-row { border-color: var(--accent); background: rgba(0,240,255,0.03); }
+  .rank-row.me-row { border-color: var(--accent); background: rgba(219,255,0,0.03); }
   .rank-row.rank-1 { background: rgba(255,215,0,0.06);   border-color: rgba(255,215,0,0.3); }
   .rank-row.rank-2 { background: rgba(192,192,192,0.04); border-color: rgba(192,192,192,0.2); }
   .rank-row.rank-3 { background: rgba(205,127,50,0.04);  border-color: rgba(205,127,50,0.2); }
   .rank-fill  { position: absolute; left: 0; top: 0; height: 100%; opacity: 0.06; }
   .rank-medal { font-size: 13px; min-width: 20px; text-align: center; }
-  .rank-num   { font-family: 'Orbitron', sans-serif; font-size: 9px; color: var(--muted); min-width: 20px; }
+  .rank-num   { font-family: 'Consolas', sans-serif; font-size: 9px; color: var(--muted); min-width: 20px; }
   .rank-dot   { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
   .rank-name  { flex: 1; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .rank-count { font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 700; flex-shrink: 0; }
+  .rank-count { font-family: 'Consolas', sans-serif; font-size: 10px; font-weight: 700; flex-shrink: 0; }
   .rank-pct   { font-size: 9px; color: var(--muted); min-width: 38px; text-align: right; }
   .reset-bar {
     padding: 12px 24px 16px; border-top: 1px solid var(--border);
@@ -444,7 +444,7 @@ const styles = `
   .reset-label    { font-size: 10px; color: var(--muted); letter-spacing: 1px; white-space: nowrap; }
   .reset-progress { flex: 1; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
   .reset-fill     { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); transition: width 1s linear; }
-  .reset-num      { font-family: 'Orbitron', sans-serif; font-size: 16px; font-weight: 900; color: var(--accent); min-width: 24px; text-align: right; }
+  .reset-num      { font-family: 'Consolas', sans-serif; font-size: 16px; font-weight: 900; color: var(--accent); min-width: 24px; text-align: right; }
 
   /* ───────────────────── MOBILE ───────────────────── */
   @media (max-width: 767px) {
@@ -489,7 +489,7 @@ const styles = `
       border-bottom: 1px solid var(--border); flex-shrink: 0; gap: 10px;
     }
     .mcs-label { font-size: 9px; color: var(--muted); letter-spacing: 1px; white-space: nowrap; }
-    .mcs-val   { font-family: 'Orbitron', sans-serif; font-size: 12px; font-weight: 900; white-space: nowrap; }
+    .mcs-val   { font-family: 'Consolas', sans-serif; font-size: 12px; font-weight: 900; white-space: nowrap; }
     .mcs-bar   { flex: 1; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
     .mcs-fill  { height: 100%; border-radius: 2px; transition: width 0.1s linear; }
 
@@ -500,7 +500,7 @@ const styles = `
     }
     .mcs-steal-pill.locked { opacity: 0.4; }
     .mcs-steal-icon { font-size: 10px; }
-    .mcs-steal-text { font-family: 'Orbitron', sans-serif; font-size: 9px; font-weight: 700; color: var(--steal); }
+    .mcs-steal-text { font-family: 'Consolas', sans-serif; font-size: 9px; font-weight: 700; color: var(--steal); }
 
     /* ── Bottom tabs ── */
     .mobile-tabs {
@@ -511,7 +511,7 @@ const styles = `
     .mobile-tab {
       flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 3px; cursor: pointer; border: none; background: transparent;
-      color: var(--muted); font-family: 'Orbitron', sans-serif; font-size: 7px; letter-spacing: 1px;
+      color: var(--muted); font-family: 'Consolas', sans-serif; font-size: 7px; letter-spacing: 1px;
       transition: color 0.2s; padding: 0; -webkit-tap-highlight-color: transparent; position: relative;
     }
     .mobile-tab.active { color: var(--accent); }
@@ -534,7 +534,7 @@ const styles = `
       position: absolute; top: 5px; right: calc(50% - 20px);
       width: 15px; height: 15px; border-radius: 50%;
       background: var(--accent); color: var(--bg);
-      font-size: 7px; font-family: 'Orbitron', sans-serif; font-weight: 900;
+      font-size: 7px; font-family: 'Consolas', sans-serif; font-weight: 900;
       display: flex; align-items: center; justify-content: center;
     }
 
@@ -656,10 +656,10 @@ function GameOverOverlay({ gameOver, me, resetIn }) {
     <div className="gameover-overlay">
       <div className="gameover-modal">
         <div className="gameover-header">
-          <div className="gameover-title">— GAME OVER —</div>
-          <div className="gameover-label">TERRITORY CONQUERED</div>
+          <div className="gameover-title">Shared battlefield / Final result</div>
+          <div className="gameover-label">{me ? isWinner ? 'Victory' : 'Defeat' : 'Game over'}</div>
           <div className="winner-card">
-            <div className="winner-crown">👑</div>
+            <div className="winner-crown">#1</div>
             <div className="winner-color" style={{ background: winner.color }} />
             <div className="winner-info">
               <div className="winner-name">{winner.name}</div>
@@ -670,7 +670,7 @@ function GameOverOverlay({ gameOver, me, resetIn }) {
         </div>
         {me && myRankIndex >= 0 && (
           <div className={`my-result ${isWinner?"won":"lost"}`}>
-            {isWinner ? "⚡ YOU WIN! TERRITORY DOMINATED ⚡"
+            {isWinner ? "You captured the most tiles"
               : `YOUR RANK: #${myRankIndex+1} — ${rankings[myRankIndex]?.count||0} TILES`}
           </div>
         )}
@@ -721,6 +721,20 @@ export default function GridWars() {
   const [showRegister, setShowRegister]   = useState(true);
   const [tileSize, setTileSize]           = useState(14);
   const [gameOver, setGameOver]           = useState(null);
+  const boardFeedback = useMemo(()=>({
+    Board:Array.from({length:TOTAL_TILES},(_,i)=>tileOwners.get(i+1)),
+    Winner:gameOver?.winner?.userId
+  }),[tileOwners,gameOver]);
+  useTouch('classic',boardFeedback);
+  const [profile]=useState(activeProfile)
+  useEffect(()=>{
+    if(!gameOver || !me || !profile) return
+    const rank=gameOver.rankings?.findIndex(player=>player.userId===me.id)
+    const tiles=gameOver.rankings?.[rank]?.count ?? 0
+    record(profile.id,{key:'classic:'+me.id,mode:'classic',kind:'classic',
+      outcome:gameOver.winner.userId===me.id?'Win':'Loss',
+      reason:(rank>=0?'Rank '+(rank+1)+' · ':'')+tiles+' tiles'})
+  },[gameOver,me,profile])
   const [cooldownRemaining, setCooldownRemaining] = useState(0);
   const [activeTab, setActiveTab]         = useState(null);
   const [isMobile, setIsMobile]           = useState(false);
@@ -728,7 +742,7 @@ export default function GridWars() {
   const [stolenCount, setStolenCount]     = useState(0);
 
   const cooldownRef = useRef(null);
-  const wsRef       = useRef(null);
+
   const toastRef    = useRef(null);
   // Touch-tracking ref: records {x, y} of touchstart to detect scroll vs tap
   const touchStartRef = useRef(null);
@@ -736,8 +750,8 @@ export default function GridWars() {
   const { toasts, add: toast } = useToast();
   toastRef.current = toast;
 
-  const [formName,  setFormName]  = useState("");
-  const [formColor, setFormColor] = useState(PRESET_COLORS[0]);
+  const [formName,  setFormName]  = useState(()=>profile?.name||localStorage.getItem('gw-name')||"");
+  const [formColor, setFormColor] = useState(()=>PRESET_COLORS[Math.floor(Math.random()*PRESET_COLORS.length)]);
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768);
@@ -790,23 +804,26 @@ export default function GridWars() {
   const canSteal            = stealsLeft > 0;
 
   useEffect(() => {
-    let reconnectTimer = null;
-    function connect() {
-      const sock = new WebSocket(API_BASE.replace(/^http/, "ws") + "/ws");
-      wsRef.current = sock;
-      sock.onopen = () => {
-        setWsStatus("connected");
-        toastRef.current("Live connection established", "success");
-        loadTiles(); loadLeaderboard();
-      };
-      sock.onclose = () => {
-        setWsStatus("disconnected");
-        reconnectTimer = setTimeout(connect, 3000);
-      };
-      sock.onerror = () => setWsStatus("disconnected");
-      sock.onmessage = (e) => {
-        try {
-          const msg = JSON.parse(e.data);
+    let stopped=false, retry
+    const sock=new HubConnectionBuilder().withUrl(API_BASE+'/live').build()
+    function reconnect(){
+      if(stopped)return
+      setWsStatus("disconnected")
+      clearTimeout(retry)
+      retry=setTimeout(connect,3000)
+    }
+    async function connect(){
+      try{
+        await sock.start()
+        if(stopped)return
+        setWsStatus("connected")
+        await Promise.all([loadTiles(),loadLeaderboard()])
+        const {end}=await fetch(API_BASE+'/round').then(r=>r.json())
+        if(!stopped)setGameOver(end)
+      }catch{if(sock.state==='Disconnected')reconnect()}
+    }
+    sock.onclose(reconnect)
+    sock.on("event",msg=>{
           if (msg.type === "tile_update") {
             const wasSteal = msg.stolen === true;
             setTileOwners(prev => { const next = new Map(prev); next.set(msg.id, msg.ownerId ?? null); return next; });
@@ -844,27 +861,26 @@ export default function GridWars() {
             toastRef.current(" NEW GAME STARTED!", "success");
             loadTiles(); loadLeaderboard();
           }
-        } catch {}
-      };
-    }
-    connect();
+    })
+    connect()
     return () => {
-      wsRef.current?.close();
-      if (reconnectTimer) clearTimeout(reconnectTimer);
+      stopped=true
+      clearTimeout(retry)
+      sock.stop()
       if (cooldownRef.current) clearInterval(cooldownRef.current);
     };
   }, []);
 
   const handleRegister = async () => {
     if (!formName.trim()) return toast("Name required", "error");
-    const userId = genId();
+
     try {
       const r = await fetch(`${API_BASE}/register`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: userId, name: formName.trim(), color: formColor }),
+        body: JSON.stringify({ name: formName.trim(), color: formColor }),
       });
       if (!r.ok) throw new Error("Registration failed");
-      setMe({ id: userId, name: formName.trim(), color: formColor });
+      const {id,token}=await r.json(); setMe({ id,token,name: formName.trim(), color: formColor });
       setShowRegister(false);
       toast(`Welcome, ${formName.trim()}!`, "success");
       loadLeaderboard();
@@ -892,7 +908,7 @@ export default function GridWars() {
 
     try {
       const r = await fetch(`${API_BASE}/capture`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json", "X-Battle-Token":me.token },
         body: JSON.stringify({ tileId, userId: me.id }),
       });
 
@@ -1124,6 +1140,7 @@ export default function GridWars() {
               </div>
             </div>
             <button className="btn" onClick={handleRegister}>ENTER THE WAR</button>
+            <a href="#" style={{display:"block",textAlign:"center",marginTop:18,color:"#dbff00",letterSpacing:2}}>← ALL GAMES</a>
           </div>
         </div>
       )}
@@ -1155,12 +1172,13 @@ export default function GridWars() {
                 color: canSteal ? "var(--steal)" : "var(--muted)", transition:"all 0.3s",
               }}>
                 <span>⚔</span>
-                <span style={{fontFamily:"'Orbitron',sans-serif",fontSize:12,fontWeight:900}}>{stealsLeft}</span>
+                <span style={{fontFamily:"'Consolas',sans-serif",fontSize:12,fontWeight:900}}>{stealsLeft}</span>
                 <span style={{fontSize:8}}>STEAL{stealsLeft !== 1 ? "S" : ""}</span>
               </div>
             )}
           </div>
-          <div className="header-right">
+          <div className="header-right"><Mute/>
+            <a href="#" style={{color:"#dbff00",fontWeight:700}}>GAMES</a>
             <div className="ws-indicator">
               <div className={`ws-dot ${wsStatus}`} />
               {!isMobile && <span>{wsStatus.toUpperCase()}</span>}
@@ -1219,7 +1237,7 @@ export default function GridWars() {
                     const isStealFlash = stealFlashTiles.has(tileId);
                     return (
                       <div
-                        key={tileId}
+                        key={tileId} data-cell={i}
                         className={[
                           "tile",
                           ownerId ? "captured" : "empty",

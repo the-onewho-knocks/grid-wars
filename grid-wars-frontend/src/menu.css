@@ -1,0 +1,84 @@
+body:has(.games){margin:0;background:#090909}
+.games,.games *{box-sizing:border-box}
+.games{--paper:#f2ecdf;--acid:#dbff00;--line:1.5px solid #e7e1d6;--display:Anton,Impact,sans-serif;position:relative;isolation:isolate;min-height:100dvh;color:var(--paper);background:radial-gradient(ellipse at center,#101010,#080808 80%);padding:0 2.7vw 3.25vw;font:1.06vw/1.23 Consolas,'Courier New',monospace}
+.games:after{content:'';position:absolute;right:0;bottom:0;width:6.7vw;aspect-ratio:1;background:var(--acid);clip-path:polygon(0 87%,31% 87%,31% 58%,72% 58%,72% 3%,100% 3%,100% 100%,0 100%);z-index:-1}
+.games a,.games button{color:inherit;text-decoration:none;background:none;font:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer;border:none;padding:0}
+.games :focus-visible{outline:2px solid var(--acid);outline-offset:4px}
+.games header,.games header nav,.wordmark,.card-meta,.game-card b,.game-panel li{display:flex;align-items:center;justify-content:space-between}
+.games header{height:4.55vw;border-bottom:var(--line);font-size:1.2vw;font-weight:bold;text-transform:uppercase;letter-spacing:.08em}
+.games .wordmark{gap:1.3vw;font-size:1.7vw;margin-left:.8vw;font-weight:900;letter-spacing:.095em;-webkit-text-stroke:.045em}
+.wordmark svg{width:2vw}
+.games header nav{gap:1.85vw}
+.games header nav i{font-style:normal}
+.games header nav span{width:1.55vw;aspect-ratio:1;background:var(--acid)}
+.games header nav :is(button,a):hover{color:var(--acid)}
+.catalog{display:grid;grid-template-columns:24.5% 1fr;gap:1.3vw}
+.games aside{display:flex;flex-direction:column;border-right:var(--line);padding:2.5vw 1.6vw .4vw 0}
+.games h1,.games h2,.games p{margin:0}
+.games h1{line-height:0}
+.games h1 svg{width:100%;overflow:visible}
+.games h1 text{font:400 126px var(--display);letter-spacing:.008em;stroke:currentColor;stroke-width:1.4px}
+.marker{width:8.7vw;height:1.65vw;background:var(--acid);margin:1.9vw 0 4vw}
+.games aside p{font-size:1.33vw;line-height:1.4;letter-spacing:.18em;text-transform:uppercase}
+.corner-arrow{width:3.85vw;margin-top:auto}
+#games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1vw;margin-top:1.45vw}
+.games .game-card{display:flex;flex-direction:column;min-width:0;padding:.85vw 1.15vw .95vw;border:var(--line);background:radial-gradient(ellipse at top,#111,#090909 78%);transition:background .2s}
+.card-meta{align-items:flex-start;text-transform:uppercase;height:1.7vw}
+.card-meta strong,.games h2{font:400 3vw/1 var(--display);text-transform:uppercase;letter-spacing:-.01em;-webkit-text-stroke:.02em}
+.card-meta strong{font-size:1.75vw;transform:scaleX(1.2);transform-origin:left}
+.card-meta small{font-size:.82vw;letter-spacing:.085em;font-weight:700;margin-top:.25em}
+.board-art{display:grid;place-items:center;height:10.55vw;margin:0 0 .42vw}
+.board-art svg{width:100%;height:100%;min-height:0;overflow:visible;filter:drop-shadow(0 2px 4px #000)}
+.board-art .arena-board{filter:saturate(1.18) drop-shadow(0 2px 4px #000)}
+.card-relay .board-art svg{transform:scaleX(1.12)}
+.games .game-card:nth-child(n+4) .board-art{height:9vw;margin-top:-.65vw}
+.game-card h2{color:var(--seat-one);transform:scaleX(1.17);transform-origin:left;width:85%}
+.game-card p{margin:.42vw 0 .78vw;min-height:2.46em;text-wrap:pretty}
+.game-card b{margin-top:auto;padding:0 .85vw;height:2.35vw;text-transform:uppercase;color:#080808;background:var(--paper);font-size:1.15vw;letter-spacing:.045em;-webkit-text-stroke:.035em;transition:background .16s}
+.game-card b svg{width:1.43vw}
+.games .game-card:is(:hover,:focus-visible){background:#12130e}
+#games:not(:has(a:is(:hover,:focus-visible))) a:first-child b,.game-card:is(:hover,:focus-visible) b{background:var(--acid)}
+.game-panel{background:#101010;color:var(--paper);border:var(--line);width:min(440px,92vw);padding:28px;font-size:16px}
+.game-panel::backdrop{background:#000b;backdrop-filter:blur(5px)}
+.game-panel h2{font-size:42px;margin:16px 0}
+.game-panel p{margin:12px 0 18px;color:#babab4}
+.game-panel input,.games .save{display:block;width:100%;padding:12px;font:inherit;margin-top:8px}
+.games .save{color:black;background:var(--acid);font-weight:bold;text-transform:uppercase}
+.games .dismiss{position:absolute;right:16px;top:6px;font-size:28px}
+.game-panel ol{padding:0}
+.game-panel li{padding:10px 0;gap:12px;border-top:1px solid #444}
+.game-panel li b{color:var(--acid);white-space:nowrap}
+.hx-player b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1050px){
+ .games{font-size:15px;padding:0 3vw 8vw}
+ .games header{height:66px;font-size:14px}
+ .games .wordmark{font-size:20px;margin:0}
+ .wordmark svg{width:24px}
+ .games header nav span{width:17px}
+ .catalog{display:block}
+ .games aside{display:flex;flex-direction:row;align-items:center;gap:24px;padding:24px 0;border:0}
+ .games h1{line-height:1;font:400 7.7vw/1 var(--display)}
+ .games h1 svg,.games aside p,.corner-arrow{display:none}
+ .games h1:after{content:'CHOOSE YOUR GAME.'}
+ .marker{height:1.5vw;margin:0;flex:1}
+ #games{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0}
+ .games .game-card{padding:15px}
+ .card-meta{height:24px}
+ .card-meta strong{font-size:24px}
+ .card-meta small{font-size:11px}
+ .games .game-card .board-art,.games .game-card:nth-child(n+4) .board-art{height:clamp(118px,19vw,180px);margin:0 0 12px}
+ .game-card h2{font-size:38px}
+ .game-card p{margin:8px 0 14px}
+ .game-card b{font-size:16px;height:38px;padding:0 12px}
+ .game-card b svg{width:22px}
+}
+@media(max-width:610px){
+ .games{padding:0 4vw 10vw}
+ .games header{height:auto;flex-wrap:wrap;padding:15px 0;gap:14px}
+ .games .wordmark{gap:10px}
+ .games header nav{width:100%;font-size:12px}
+ .games header nav span{position:absolute;right:4vw;top:18px}
+ .games aside{gap:14px;padding:22px 0}
+ .games h1{font-size:10vw}
+ #games{grid-template-columns:1fr}
+}

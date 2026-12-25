@@ -1,0 +1,27 @@
+.games .game-panel:has(.profile){width:min(620px,94vw);max-height:90dvh;overflow:auto}
+.profile .profile-controls,.profile-row div,.progress-game,.profile-stats{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.games .profile button,.profile select{font:700 13px var(--mono);background:#151515;color:var(--cream);border:1px solid #787873;padding:9px;cursor:pointer;max-width:100%}
+.profile select{flex:1;min-width:110px}
+.games .profile button:hover,.games .profile .save{background:var(--acid);color:#090909}
+.games .profile .save{margin-bottom:10px}
+.profile h3{font:400 24px var(--type);text-transform:uppercase;margin:20px 0 12px}
+.profile .profile-stats{margin-top:18px;display:grid;grid-template-columns:repeat(3,1fr)}
+.profile-stats div{text-align:center;padding:14px 0;border:1px solid #575757;font-size:12px;text-transform:uppercase}
+.profile-stats strong{display:block;color:var(--acid);font:400 32px var(--type)}
+.profile .profile-row{border-top:1px solid #444;padding:11px 0;animation:reveal-card .25s ease-out}
+.profile-row small,.games .profile p{color:#c6c2b7;font-size:13px;line-height:1.45}
+.profile .profile-controls h3{flex:1;white-space:nowrap}
+.profile .progress-game{font-size:14px;padding:5px 0}
+.progress-game progress{flex:1;min-width:50px;max-width:50%;height:9px;accent-color:var(--acid)}
+.profile [data-result="Win"]{color:var(--acid)}
+.profile output,.profile [data-result="Loss"]{color:#ff6397}
+.games .profile .resume{width:100%;margin-bottom:5px;text-align:left}
+@media(max-width:520px){.games .game-panel:has(.profile){padding:15px}.profile-stats div{font-size:10px}}
+.ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.ladder>div{border:1px solid #47473e;padding:10px;display:grid;gap:4px}
+.ladder strong{font:400 26px var(--type);color:var(--acid)}
+.ladder small{color:#c5c1b6;font-size:12px}
+.rating-help summary{cursor:pointer;font-size:14px;padding:12px 0}
+.skill-label{color:var(--acid);font:700 14px var(--mono);letter-spacing:.04em;text-transform:uppercase;overflow-wrap:anywhere;margin:12px 0}
+.skill-label b{color:#090909;background:var(--acid);display:inline-block;padding:5px 8px}
+@media(max-width:480px){.ladder{grid-template-columns:repeat(2,1fr)}}
